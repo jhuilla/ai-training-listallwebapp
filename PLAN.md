@@ -211,6 +211,38 @@ TDD:
 - [ ] SQLite file created at `data/listall.db`
 - [ ] Design tokens visible (violet brand color applied)
 
+### Task 1.5 — Visual Verification Loop (MANDATORY — phase not complete until this passes)
+
+**Zero tolerance: no issue may be deferred. Fix everything before proceeding.**
+
+Steps:
+1. Create session folder: `verification-sessions/YYYYMMDD-HHMMSS-phase-1-iter1/`
+2. Record services started in `session.md`
+3. Start dev server: `bun dev`
+4. Use `playwright-desktop` MCP — screenshot home page, navbar, all visible elements
+5. Use `playwright-tablet` MCP — same pages at iPad viewport
+6. Use `playwright-mobile` MCP — same pages at iPhone viewport
+7. Read browser console logs — check for errors
+8. Analyze ALL screenshots for:
+   - Navbar renders correctly with brand name and correct colors
+   - Design tokens applied (violet brand color, Inter font)
+   - Layout correct at all three viewports (no overflow, no clipping)
+   - No unstyled HTML elements
+   - No console errors
+9. If ANY issue found: fix it, go to step 1 with iter2 (max 2 fix iterations)
+10. When zero issues across all viewports: write summary to `session.md`, stop server
+11. Phase 1 is complete only when this loop passes clean
+
+### Task 1.6 — Commit Phase 1
+
+Run `/commit` to create a conventional commit for all Phase 1 changes.
+
+Pre-commit checklist:
+- [ ] All Phase 1 tasks completed
+- [ ] Visual verification loop passed (zero issues, all viewports)
+- [ ] `bun test` passes
+- [ ] `verification-sessions/` not staged (gitignored)
+
 ---
 
 ## Phase 2 — List Management [PENDING]
@@ -263,6 +295,47 @@ TDD:
 - [ ] List deleted with confirmation, disappears from view
 - [ ] Template cards visible, clicking one creates populated list
 - [ ] `bun test` — all lists route tests pass
+
+### Task 2.5 — Visual Verification Loop (MANDATORY — phase not complete until this passes)
+
+**Zero tolerance: no issue may be deferred. Fix everything before proceeding.**
+
+Steps:
+1. Create session folder: `verification-sessions/YYYYMMDD-HHMMSS-phase-2-iter1/`
+2. Record services started in `session.md`
+3. Start dev server: `bun dev`
+4. Use `playwright-desktop` MCP — interact with and screenshot:
+   - Home page empty state
+   - Home page with lists (create 2-3 test lists)
+   - Inline create form (open state)
+   - Inline rename form (open state)
+   - Template cards section
+   - After creating list from template (list detail preview)
+5. Use `playwright-tablet` MCP — same interaction flow at iPad viewport
+6. Use `playwright-mobile` MCP — same interaction flow at iPhone viewport
+7. Read browser console logs — check for errors
+8. Analyze ALL screenshots for:
+   - List cards styled correctly (correct colors, spacing, shadows)
+   - Empty state renders with friendly message
+   - Grid layout correct at each viewport (1 col mobile, 2 tablet, 3 desktop)
+   - Inline forms look correct and are usable at all sizes
+   - Template cards section visible and styled
+   - No layout overflow or clipping
+   - All interactive elements have visible focus states
+   - No console errors
+9. If ANY issue found: fix it, go to step 1 with iter2 (max 2 fix iterations)
+10. When zero issues across all viewports: write summary to `session.md`, stop server
+11. Phase 2 is complete only when this loop passes clean
+
+### Task 2.6 — Commit Phase 2
+
+Run `/commit` to create a conventional commit for all Phase 2 changes.
+
+Pre-commit checklist:
+- [ ] All Phase 2 tasks completed
+- [ ] Visual verification loop passed (zero issues, all viewports)
+- [ ] `bun test` passes
+- [ ] `verification-sessions/` not staged (gitignored)
 
 ---
 
@@ -327,6 +400,50 @@ TDD:
 - [ ] "Clear checked" button visible when needed, removes correct items
 - [ ] `bun test` — all items route tests pass
 
+### Task 3.6 — Visual Verification Loop (MANDATORY — phase not complete until this passes)
+
+**Zero tolerance: no issue may be deferred. Fix everything before proceeding.**
+
+Steps:
+1. Create session folder: `verification-sessions/YYYYMMDD-HHMMSS-phase-3-iter1/`
+2. Record services started in `session.md`
+3. Start dev server: `bun dev` — seed a list with mixed items (some crossed-out, some not)
+4. Use `playwright-desktop` MCP — interact with and screenshot:
+   - List detail page with multiple items
+   - Item in default state (unchecked)
+   - Item in crossed-out state (checked, strikethrough)
+   - Add item form (open state)
+   - Edit item form (open state)
+   - "Clear checked" button visible state
+   - Empty list state (no items)
+   - Back navigation to home
+5. Use `playwright-tablet` MCP — same interaction flow at iPad viewport
+6. Use `playwright-mobile` MCP — same interaction flow at iPhone viewport
+7. Read browser console logs — check for errors
+8. Analyze ALL screenshots for:
+   - Item rows laid out correctly (checkbox, title, quantity, description)
+   - Crossed-out items: strikethrough text, muted color, green tint
+   - Inline add/edit forms look correct and usable at all sizes
+   - "Clear checked" button appears only when needed
+   - Quantity badge renders correctly
+   - Back navigation visible and accessible
+   - All interactive elements (checkboxes, buttons) tappable on mobile
+   - No layout overflow or clipping at any viewport
+   - No console errors
+9. If ANY issue found: fix it, go to step 1 with iter2 (max 2 fix iterations)
+10. When zero issues across all viewports: write summary to `session.md`, stop server
+11. Phase 3 is complete only when this loop passes clean
+
+### Task 3.7 — Commit Phase 3
+
+Run `/commit` to create a conventional commit for all Phase 3 changes.
+
+Pre-commit checklist:
+- [ ] All Phase 3 tasks completed
+- [ ] Visual verification loop passed (zero issues, all viewports)
+- [ ] `bun test` passes
+- [ ] `verification-sessions/` not staged (gitignored)
+
 ---
 
 ## Phase 4 — Filter, Sort, and Search [PENDING]
@@ -379,6 +496,50 @@ TDD:
 - [ ] Archived lists hidden by default, visible when toggled
 - [ ] `bun test` — all filter/sort/search tests pass
 
+### Task 4.5 — Visual Verification Loop (MANDATORY — phase not complete until this passes)
+
+**Zero tolerance: no issue may be deferred. Fix everything before proceeding.**
+
+Steps:
+1. Create session folder: `verification-sessions/YYYYMMDD-HHMMSS-phase-4-iter1/`
+2. Record services started in `session.md`
+3. Start dev server: `bun dev` — seed a list with 10+ items (mix of checked/unchecked)
+4. Use `playwright-desktop` MCP — interact with and screenshot:
+   - List detail toolbar (search input, filter tabs, sort selector)
+   - Search results (type a query, screenshot filtered list)
+   - Filter=active (only unchecked items shown)
+   - Filter=completed (only checked items shown)
+   - Sort by title (alphabetical order)
+   - Sort by date (newest first)
+   - URL bar showing `?q=...&filter=...&sort=...` params
+   - Home page with "Show archived" toggle (off and on states)
+   - Archived list card appearance
+5. Use `playwright-tablet` MCP — same interaction flow at iPad viewport
+6. Use `playwright-mobile` MCP — same interaction flow at iPhone viewport
+7. Read browser console logs — check for errors
+8. Analyze ALL screenshots for:
+   - Toolbar layout correct at all viewports (not cramped on mobile)
+   - Filter tabs show counts correctly
+   - Search input is usable and accessible on mobile
+   - Sort selector renders and functions correctly
+   - Archived list indicator visible and styled distinctly
+   - URL params updating correctly
+   - No layout overflow or clipping at any viewport
+   - No console errors
+9. If ANY issue found: fix it, go to step 1 with iter2 (max 2 fix iterations)
+10. When zero issues across all viewports: write summary to `session.md`, stop server
+11. Phase 4 is complete only when this loop passes clean
+
+### Task 4.6 — Commit Phase 4
+
+Run `/commit` to create a conventional commit for all Phase 4 changes.
+
+Pre-commit checklist:
+- [ ] All Phase 4 tasks completed
+- [ ] Visual verification loop passed (zero issues, all viewports)
+- [ ] `bun test` passes
+- [ ] `verification-sessions/` not staged (gitignored)
+
 ---
 
 ## Phase 5 — Import / Export [PENDING]
@@ -425,6 +586,48 @@ TDD:
 - [ ] Importing file exported by iOS/macOS ListAll app works (images gracefully ignored)
 - [ ] Invalid JSON shows user-friendly error
 - [ ] `bun test` — all import/export route tests pass
+
+### Task 5.3 — Visual Verification Loop (MANDATORY — phase not complete until this passes)
+
+**Zero tolerance: no issue may be deferred. Fix everything before proceeding.**
+
+Steps:
+1. Create session folder: `verification-sessions/YYYYMMDD-HHMMSS-phase-5-iter1/`
+2. Record services started in `session.md`
+3. Start dev server: `bun dev`
+4. Use `playwright-desktop` MCP — interact with and screenshot:
+   - Settings page (default state)
+   - Export button and its visual state
+   - After clicking export — file download trigger (browser download bar)
+   - Import section: file picker, strategy selector (replace/append)
+   - Import success state (counts shown)
+   - Import error state (invalid file shown)
+   - Navigate from navbar to Settings and back
+5. Use `playwright-tablet` MCP — same interaction flow at iPad viewport
+6. Use `playwright-mobile` MCP — same interaction flow at iPhone viewport
+7. Read browser console logs — check for errors
+8. Analyze ALL screenshots for:
+   - Settings page layout correct at all viewports
+   - Export and import sections clearly labeled and usable
+   - Strategy selector accessible and readable on mobile
+   - Success/error messages styled correctly
+   - Navbar link to Settings correct and accessible
+   - File picker element visible and correctly styled
+   - No layout overflow or clipping at any viewport
+   - No console errors
+9. If ANY issue found: fix it, go to step 1 with iter2 (max 2 fix iterations)
+10. When zero issues across all viewports: write summary to `session.md`, stop server
+11. Phase 5 is complete only when this loop passes clean
+
+### Task 5.4 — Commit Phase 5
+
+Run `/commit` to create a conventional commit for all Phase 5 changes.
+
+Pre-commit checklist:
+- [ ] All Phase 5 tasks completed
+- [ ] Visual verification loop passed (zero issues, all viewports)
+- [ ] `bun test` passes
+- [ ] `verification-sessions/` not staged (gitignored)
 
 ---
 
@@ -499,6 +702,56 @@ Implement: `/README.md` with:
 - [ ] README.md complete with accurate instructions
 - [ ] App runs from `bun install && bun dev` following README
 - [ ] `bun test` — all tests pass, no regressions
+
+### Task 6.6 — Visual Verification Loop (MANDATORY — phase not complete until this passes)
+
+**Zero tolerance: no issue may be deferred. This is the final polish phase — nothing ships with visual issues.**
+
+Steps:
+1. Create session folder: `verification-sessions/YYYYMMDD-HHMMSS-phase-6-iter1/`
+2. Record services started in `session.md`
+3. Start dev server: `bun dev` — seed with realistic data (multiple lists, multiple items)
+4. Use `playwright-desktop` MCP — comprehensive screenshot of EVERY page and state:
+   - Home page: hero section, list cards grid, template cards section
+   - Home page: empty state (no lists)
+   - List detail: items with mix of checked/unchecked
+   - List detail: empty state
+   - List detail: toolbar (search + filter + sort open)
+   - Add item form open state
+   - Edit item form open state
+   - Settings/import-export page
+   - All page transitions (navigate between routes)
+5. Use `playwright-tablet` MCP — repeat full screenshot set at iPad viewport
+6. Use `playwright-mobile` MCP — repeat full screenshot set at iPhone viewport
+7. Read browser console logs — check for errors
+8. Analyze ALL screenshots with highest critical attention:
+   - Hero section renders beautifully with correct gradient/colors
+   - List cards: gradient backgrounds, item count badge, date, hover shadow
+   - Template cards: emoji icons, coral "Use Template" button
+   - Grid: 1 col mobile → 2 col tablet → 3 col desktop (exact breakpoints)
+   - Item rows: clean layout, left checkbox, center title, right quantity badge
+   - Crossed-out items: green tint background, strikethrough, muted text
+   - All focus states visible and accessible
+   - Transitions smooth (add/remove/toggle)
+   - Typography: Inter font loaded, correct sizes and weights
+   - Color tokens: all custom properties applied correctly
+   - No unstyled or incorrectly styled elements anywhere
+   - No console errors or warnings
+9. If ANY issue found: fix it, go to step 1 with iter2 (max 2 fix iterations)
+10. When zero issues across all viewports: write summary to `session.md`, stop server
+11. Phase 6 is complete only when this loop passes clean on every page at every viewport
+
+### Task 6.7 — Commit Phase 6 (Final Release Commit)
+
+Run `/commit` to create a conventional commit for all Phase 6 changes.
+
+Pre-commit checklist:
+- [ ] All Phase 6 tasks completed
+- [ ] Visual verification loop passed (zero issues, all viewports, all pages)
+- [ ] `bun test` passes with no regressions
+- [ ] README.md accurate and complete
+- [ ] `verification-sessions/` not staged (gitignored)
+- [ ] App is fully functional end-to-end
 
 ---
 

@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# SvelteKit build output
+.svelte-kit/
+build/
+
+# Database
+data/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Verification sessions (local only — screenshots and session logs)
+verification-sessions/
+
+# Bun
+bun.lockb
