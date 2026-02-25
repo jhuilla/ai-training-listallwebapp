@@ -21,25 +21,27 @@ listallwebapp/
 │   │   ├── server/
 │   │   │   ├── db.ts           # Drizzle + bun:sqlite connection
 │   │   │   └── schema.ts       # Drizzle schema (lists, items)
-│   │   ├── types.ts            # Shared TypeScript types
-│   │   └── utils.ts            # Import/export helpers
+│   │   └── templates.ts        # Static template data (5 ready-made lists)
 │   ├── routes/
 │   │   ├── +layout.svelte      # App shell + navigation
 │   │   ├── +page.svelte        # Home: lists overview
+│   │   ├── +page.server.ts     # Load lists + form actions (create, fromTemplate)
 │   │   ├── lists/
-│   │   │   ├── +page.svelte    # All lists
 │   │   │   └── [id]/
 │   │   │       ├── +page.svelte        # List detail (items)
-│   │   │       └── +page.server.ts     # Load + form actions
-│   │   ├── api/
-│   │   │   └── import-export/
-│   │   │       └── +server.ts  # JSON import/export endpoint
-│   │   └── +layout.server.ts   # Global data load
+│   │   │       └── +page.server.ts     # Load list+items + all item form actions
+│   │   └── settings/
+│   │       ├── +page.svelte            # Import/export UI
+│   │       ├── +page.server.ts         # Import form action (inline logic)
+│   │       └── export/
+│   │           └── +server.ts          # GET: file download (only +server.ts justified)
 │   └── app.css                 # Tailwind CSS v4 + design tokens
 ├── tests/                      # Vitest tests
 ├── data/                       # SQLite database file location
 └── static/                     # Static assets
 ```
+
+**Rule:** No shared `src/lib/server/` modules beyond `db.ts` and `schema.ts`. Write Drizzle queries directly in the `+page.server.ts` that needs them. Extract a shared module only when a second route needs identical logic — that moment will not come for this app's scope.
 
 **Storage:** Single SQLite file at `data/listall.db`. No external services.
 **Sync:** JSON import/export compatible with ListAll iOS/macOS app format v1.0.
@@ -80,24 +82,26 @@ Transitions: 150ms ease for interactions, 200ms for card hovers
 
 ```typescript
 // lists table
-id: text (UUID, primary key)
+id: text (UUID, primary key)          // UUID required — iOS/macOS sync format uses UUID identity
 name: text (not null)
 orderNumber: integer (default 0)
 isArchived: integer (boolean, default 0)
-createdAt: text (ISO8601)
-modifiedAt: text (ISO8601)
+createdAt: integer (Unix ms, mode: 'timestamp')
+modifiedAt: integer (Unix ms, mode: 'timestamp')
 
 // items table
-id: text (UUID, primary key)
+id: text (UUID, primary key)          // UUID required — same sync constraint
 listId: text (foreign key → lists.id, cascade delete)
 title: text (not null)
 description: text (nullable)
 quantity: integer (default 1)
 orderNumber: integer (default 0)
 isCrossedOut: integer (boolean, default 0)
-createdAt: text (ISO8601)
-modifiedAt: text (ISO8601)
+createdAt: integer (Unix ms, mode: 'timestamp')
+modifiedAt: integer (Unix ms, mode: 'timestamp')
 ```
+
+Note: IDs are text UUIDs (not autoincrement integers) because the iOS/macOS sync format uses stable UUID identity across devices. Timestamps are stored as integers and converted to ISO8601 strings only at export time.
 
 ---
 
@@ -175,13 +179,13 @@ Steps:
 3. Verify dev server starts: `bun dev`
 
 ### Task 1.2 — Install and configure Tailwind CSS v4
-TDD:
-- Write test: assert `app.css` contains `@import "tailwindcss"`
-- Implement: `bun add tailwindcss @tailwindcss/vite`
+No automated test (CSS file content is not runtime behavior — verify visually).
+Steps:
+- `bun add tailwindcss @tailwindcss/vite`
 - Add Tailwind v4 Vite plugin to `vite.config.ts`
 - Create `src/app.css` with Tailwind import + design token CSS custom properties
 - Import `app.css` in `+layout.svelte`
-- Pass: App renders with Tailwind styles applied
+- Verify: App renders with Tailwind styles applied
 
 ### Task 1.3 — Install Drizzle ORM + bun:sqlite
 TDD:
@@ -215,45 +219,35 @@ TDD:
 
 **Phase Status Rule:** Update this phase title to `[IN PROGRESS]` when work begins. Update to `[COMPLETED]` when all tasks and verification pass.
 
-### Task 2.1 — List server-side data layer
+### Task 2.1 — Lists home page (read)
 TDD:
-- Write test: `tests/lists.test.ts` — test createList, getLists, updateList, deleteList functions
-- Implement: `src/lib/server/lists.ts` — CRUD functions using Drizzle
-  - `getLists()` — all non-archived lists ordered by orderNumber
-  - `createList(name)` — insert with UUID, timestamps
-  - `updateList(id, data)` — update name, orderNumber, modifiedAt
-  - `archiveList(id)` — set isArchived=1
-  - `deleteList(id)` — hard delete (cascades to items)
-- Pass: All 5 CRUD function tests pass
-
-### Task 2.2 — Lists home page (read)
-TDD:
-- Write test: assert `+page.server.ts` load function returns `lists` array
-- Implement: `src/routes/+page.server.ts` — load all lists
+- Write test: `tests/lists.test.ts` — assert load function returns `lists` array
+- Implement: `src/routes/+page.server.ts` — load all non-archived lists (Drizzle query inline)
 - Implement: `src/routes/+page.svelte` — display list cards grid
   - Each card: list name, item count, created date
   - Empty state: "No lists yet — create your first list"
   - "New List" button (opens inline form)
 - Pass: Page renders list cards with correct data
 
-### Task 2.3 — Create list (form action)
+### Task 2.2 — Create list (form action)
 TDD:
 - Write test: POST to `?/create` action creates list in DB and redirects
-- Implement: form action `create` in `+page.server.ts`
+- Implement: form action `create` in `src/routes/+page.server.ts` (Drizzle insert inline)
   - Validate: name not empty, max 100 chars
-  - Insert list, redirect to list detail
+  - Insert list with UUID + timestamps, redirect to list detail
 - Implement: inline "New List" form in `+page.svelte`
 - Pass: Creating list via form adds it to DB and shows on page
 
-### Task 2.4 — Rename and delete list
+### Task 2.3 — Rename, archive, and delete list
 TDD:
 - Write test: POST to `?/rename` updates name; POST to `?/delete` removes list
-- Implement: form actions `rename` and `delete` in list detail page
+- Implement: form actions `rename`, `archive`, and `delete` in `src/routes/+page.server.ts`
+  - All Drizzle queries written inline, not extracted to a separate module
 - Implement: edit UI — inline rename on list card (click to edit)
 - Implement: delete with confirmation dialog (native `confirm()`)
 - Pass: Rename updates name; delete removes list and all items
 
-### Task 2.5 — Ready-made list templates
+### Task 2.4 — Ready-made list templates
 TDD:
 - Write test: assert template data structure is valid (name + items array)
 - Implement: `src/lib/templates.ts` — 5 template definitions (see templates above)
@@ -268,7 +262,7 @@ TDD:
 - [ ] List renamed inline without page reload
 - [ ] List deleted with confirmation, disappears from view
 - [ ] Template cards visible, clicking one creates populated list
-- [ ] `bun test` — all list CRUD tests pass
+- [ ] `bun test` — all lists route tests pass
 
 ---
 
@@ -278,23 +272,11 @@ TDD:
 
 **Phase Status Rule:** Update this phase title to `[IN PROGRESS]` when work begins. Update to `[COMPLETED]` when all tasks and verification pass.
 
-### Task 3.1 — Item server-side data layer
+### Task 3.1 — List detail page (read)
 TDD:
-- Write test: `tests/items.test.ts` — test createItem, getItems, updateItem, toggleCrossedOut, deleteItem
-- Implement: `src/lib/server/items.ts` — CRUD functions
-  - `getItems(listId)` — items for list ordered by orderNumber
-  - `createItem(listId, data)` — insert with UUID, timestamps
-  - `updateItem(id, data)` — update title, description, quantity, modifiedAt
-  - `toggleCrossedOut(id)` — flip isCrossedOut boolean
-  - `deleteItem(id)` — hard delete
-  - `bulkDeleteCrossedOut(listId)` — delete all crossed-out items in list
-- Pass: All item CRUD function tests pass
-
-### Task 3.2 — List detail page (read)
-TDD:
-- Write test: assert load function returns `list` and `items` for valid listId
+- Write test: `tests/items.test.ts` — assert load function returns `list` and `items` for valid listId
 - Write test: assert 404 returned for invalid listId
-- Implement: `src/routes/lists/[id]/+page.server.ts` — load list + items
+- Implement: `src/routes/lists/[id]/+page.server.ts` — load list + items (Drizzle queries inline)
 - Implement: `src/routes/lists/[id]/+page.svelte` — list detail view
   - List name as page title (editable inline)
   - Items list with checkbox, title, quantity badge, description
@@ -303,35 +285,35 @@ TDD:
   - Back navigation to home
 - Pass: Page renders correct list and items
 
-### Task 3.3 — Add item (form action)
+### Task 3.2 — Add item (form action)
 TDD:
 - Write test: POST to `?/addItem` creates item in list
-- Implement: form action `addItem` in `[id]/+page.server.ts`
+- Implement: form action `addItem` in `[id]/+page.server.ts` (Drizzle insert inline)
   - Validate: title not empty, max 200 chars, quantity ≥ 1
 - Implement: inline "Add Item" form (title input, optional description, quantity)
 - Pass: Adding item via form appends it to list immediately
 
-### Task 3.4 — Toggle crossed-out (form action)
+### Task 3.3 — Toggle crossed-out (form action)
 TDD:
 - Write test: POST to `?/toggle` flips isCrossedOut, updates modifiedAt
-- Implement: form action `toggle` — single item toggle
+- Implement: form action `toggle` — Drizzle update inline in `[id]/+page.server.ts`
 - Implement: checkbox click in item row submits toggle form
 - Implement: visual — crossed-out text, green checkmark, muted style
 - Pass: Checking item marks it crossed-out visually and in DB
 
-### Task 3.5 — Edit and delete item
+### Task 3.4 — Edit and delete item
 TDD:
 - Write test: POST to `?/editItem` updates item fields
 - Write test: POST to `?/deleteItem` removes item
-- Implement: form actions `editItem` and `deleteItem`
+- Implement: form actions `editItem` and `deleteItem` (Drizzle queries inline)
 - Implement: inline edit — click item title to open edit form (title, description, quantity)
 - Implement: delete button per item with confirmation
 - Pass: Edit updates item; delete removes item from list
 
-### Task 3.6 — Bulk delete crossed-out items
+### Task 3.5 — Bulk delete crossed-out items
 TDD:
 - Write test: POST to `?/clearCrossedOut` deletes all crossed-out items for the list
-- Implement: form action `clearCrossedOut`
+- Implement: form action `clearCrossedOut` (Drizzle delete inline)
 - Implement: "Clear checked" button — only visible when ≥1 crossed-out item exists
 - Pass: "Clear checked" removes all crossed-out items, unchecked remain
 
@@ -343,7 +325,7 @@ TDD:
 - [ ] Item edit opens inline form, saves correctly
 - [ ] Item delete removes item with confirmation
 - [ ] "Clear checked" button visible when needed, removes correct items
-- [ ] `bun test` — all item CRUD tests pass
+- [ ] `bun test` — all items route tests pass
 
 ---
 
@@ -357,7 +339,7 @@ TDD:
 TDD:
 - Write test: search query filters items by title substring (case-insensitive)
 - Implement: URL search param `?q=...` in list detail page
-- Implement: `src/lib/server/items.ts` `searchItems(listId, query)` using SQLite LIKE
+- Implement: SQLite `LIKE` query inline in `[id]/+page.server.ts` load function
 - Implement: search input in list detail toolbar — debounced, updates URL param
 - Pass: Typing in search box filters visible items, URL updates
 
@@ -405,42 +387,33 @@ TDD:
 
 **Phase Status Rule:** Update this phase title to `[IN PROGRESS]` when work begins. Update to `[COMPLETED]` when all tasks and verification pass.
 
-### Task 5.1 — Export service
+### Task 5.1 — Export (GET endpoint + UI)
 TDD:
-- Write test: `tests/export.test.ts` — exportToJSON() returns valid v1.0 JSON structure
-- Write test: exported JSON validates against schema (version, exportedAt, lists array)
-- Write test: items nested correctly under their list
-- Implement: `src/lib/server/export.ts` — `exportToJSON()` function
-  - Fetches all lists (including archived) + items
-  - Returns JSON string matching v1.0 format
-  - No image fields (web app has no image support)
-- Pass: Export function produces valid, parseable JSON matching spec
+- Write test: `tests/import-export.test.ts` — GET `/settings/export` returns JSON file with correct headers
+- Write test: exported JSON validates against v1.0 schema (version, exportedAt, lists array, items nested)
+- Implement: `src/routes/settings/export/+server.ts` — GET handler
+  - Drizzle queries inline: fetch all lists + items
+  - Serialize to v1.0 JSON (convert integer timestamps to ISO8601 strings)
+  - Set `Content-Disposition: attachment; filename=listall-export-{date}.json`
+- Implement: `src/routes/settings/+page.svelte` — "Export Data" anchor/button linking to `/settings/export`
+- Pass: Clicking export downloads valid JSON file
 
-### Task 5.2 — Import service
+### Task 5.2 — Import (form action + UI)
 TDD:
-- Write test: `tests/import.test.ts` — importFromJSON() parses valid v1.0 JSON
+- Write test: POST to `?/import` with valid v1.0 JSON replaces or appends data correctly
 - Write test: import validates version field, rejects invalid versions
 - Write test: import with strategy=replace clears and replaces all data
 - Write test: import with strategy=append adds new lists without touching existing
-- Write test: malformed JSON returns descriptive error
-- Implement: `src/lib/server/import.ts` — `importFromJSON(json, strategy)` function
-  - Strategies: `replace` (clear all, insert new) | `append` (new UUIDs, add alongside)
+- Write test: malformed JSON returns form error message
+- Implement: form action `import` in `src/routes/settings/+page.server.ts`
+  - Parse uploaded JSON file (inline logic — no separate module)
   - Validate: version === "1.0", lists array exists
+  - Strategies: `replace` (clear all, insert new) | `append` (new UUIDs, add alongside)
   - Gracefully ignore unknown fields (images, etc.)
-  - Return: `{ success: boolean, listsImported: number, itemsImported: number, error?: string }`
-- Pass: All import tests pass for both strategies
-
-### Task 5.3 — Import/Export UI page
-TDD:
-- Write test: GET `/api/export` returns JSON file download with correct headers
-- Write test: POST `/api/import` with valid JSON returns success response
-- Implement: `src/routes/api/export/+server.ts` — GET handler, streams JSON as file download
-- Implement: `src/routes/api/import/+server.ts` — POST handler, accepts JSON file upload
-- Implement: `src/routes/settings/+page.svelte` — Settings/Sync page
-  - "Export Data" button → triggers download of `listall-export-{date}.json`
-  - "Import Data" — file picker (accepts .json), strategy selector (replace/append)
-  - Import result: success message with counts, or error message
-- Pass: Export downloads valid JSON; import reads file and updates DB
+  - Return `{ success, listsImported, itemsImported, error? }` to `+page.svelte`
+- Implement: file picker (accepts .json) + strategy selector in `+page.svelte`
+  - Import result: success message with counts, or user-friendly error
+- Pass: Import reads file, updates DB, shows result
 
 ### Phase 5 Verification
 - [ ] Settings page accessible from navbar
@@ -451,7 +424,7 @@ TDD:
 - [ ] After import, lists page shows imported data
 - [ ] Importing file exported by iOS/macOS ListAll app works (images gracefully ignored)
 - [ ] Invalid JSON shows user-friendly error
-- [ ] `bun test` — all import/export tests pass
+- [ ] `bun test` — all import/export route tests pass
 
 ---
 
@@ -462,15 +435,15 @@ TDD:
 **Phase Status Rule:** Update this phase title to `[IN PROGRESS]` when work begins. Update to `[COMPLETED]` when all tasks and verification pass.
 
 ### Task 6.1 — Design system components
-TDD:
-- Write test: assert key CSS custom properties exist in app.css
-- Implement: Complete design system in `src/app.css`
+No automated test (CSS file content is not runtime behavior — verify visually).
+Steps:
+- Complete design system in `src/app.css`
   - All color tokens as CSS custom properties
   - Inter font from Google Fonts CDN
   - Global reset and base styles
   - Utility classes for cards, badges, buttons (primary/secondary/danger)
   - Smooth transitions, focus rings
-- Pass: Visual check — all pages use consistent design tokens
+- Verify: Visual check — all pages use consistent design tokens
 
 ### Task 6.2 — Home page UI polish
 TDD:
@@ -551,10 +524,13 @@ Phases 4 and 5 can be done in either order after Phase 3. Phase 6 requires all p
 
 | Scope | Tool | Location |
 |---|---|---|
-| Unit: DB functions | Vitest | `tests/lists.test.ts`, `tests/items.test.ts` |
-| Unit: Import/Export | Vitest | `tests/import.test.ts`, `tests/export.test.ts` |
-| Integration: Routes | Vitest + SvelteKit test utils | `tests/routes.test.ts` |
+| Integration: Lists route (load + actions) | Vitest | `tests/lists.test.ts` |
+| Integration: Items route (load + actions) | Vitest | `tests/items.test.ts` |
+| Integration: Import/Export routes | Vitest | `tests/import-export.test.ts` |
+| Integration: Setup / DB schema | Vitest | `tests/setup.test.ts`, `tests/db.test.ts` |
 | Visual: Manual | Browser | Verification checklists per phase |
+
+Note: No isolated unit tests for server-layer modules — those modules do not exist. Tests exercise load functions and form actions directly.
 
 Test command: `bun test`
 
