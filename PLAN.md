@@ -162,7 +162,7 @@ Template 5: Weekly Chores
 
 ---
 
-## Phase 1 — Project Bootstrap [PENDING]
+## Phase 1 — Project Bootstrap [COMPLETED]
 
 **Goal:** Running SvelteKit app with Tailwind CSS v4, correct toolchain, and a styled app shell ready for feature development.
 
